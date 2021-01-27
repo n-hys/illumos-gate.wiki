@@ -19,7 +19,8 @@ QEMU is a open source machine emulator.
 ### Getting the source
 
 ```
-git clone https://github.com/n-hys/qemu.git
+git clone https://github.com/n-hys/qemu.git -b osport/qemu-5.2.0
+
 ```
 
 ### Building and Installing
@@ -93,8 +94,8 @@ You can login as root without using password.
 
 ```
 NOTICE:  Booting Trusted Firmware
-NOTICE:  BL1: v2.2(debug):572628c3
-NOTICE:  BL1: Built : 19:24:16, Feb 29 2020
+NOTICE:  BL1: v2.3(debug):v2.2-1315-g06cea2c63
+NOTICE:  BL1: Built : 20:52:20, Jan 11 2021
 INFO:    BL1: RAM 0xe04e000 - 0xe056000
 WARNING: BL1: cortex_a53: CPU workaround for 835769 was missing!
 WARNING: BL1: cortex_a53: CPU workaround for 843419 was missing!
@@ -105,8 +106,8 @@ INFO:    Image id=1 loaded: 0xe01b000 - 0xe0231e1
 NOTICE:  BL1: Booting BL2
 INFO:    Entry point address = 0xe01b000
 INFO:    SPSR = 0x3c5
-NOTICE:  BL2: v2.2(debug):572628c3
-NOTICE:  BL2: Built : 19:24:16, Feb 29 2020
+NOTICE:  BL2: v2.3(debug):v2.2-1315-g06cea2c63
+NOTICE:  BL2: Built : 20:52:20, Jan 11 2021
 INFO:    BL2: Doing platform setup
 INFO:    BL2: Loading image id 3
 INFO:    Loading image id=3 at address 0xe040000
@@ -115,8 +116,8 @@ INFO:    BL2: Skip loading image id 5
 NOTICE:  BL1: Booting BL31
 INFO:    Entry point address = 0xe040000
 INFO:    SPSR = 0x3cd
-NOTICE:  BL31: v2.2(debug):572628c3
-NOTICE:  BL31: Built : 19:24:16, Feb 29 2020
+NOTICE:  BL31: v2.3(debug):v2.2-1315-g06cea2c63
+NOTICE:  BL31: Built : 20:52:20, Jan 11 2021
 INFO:    ARM GICv2 driver initialized
 INFO:    BL31: Initializing runtime services
 WARNING: BL31: cortex_a53: CPU workaround for 835769 was missing!
@@ -154,22 +155,14 @@ cpu3: ARM 64bit MIDR=410fd034 REVIDR=00000000
 cpu3: QEMU VIRT CPU
 cpu3 initialization complete - online
 ERROR: svc:/system/filesystem/usr:default failed to mount remount  (see 'svcs -x' for details)
-Feb 29 04:41:49 svc.startd[100003]: svc:/system/filesystem/usr:default: Method "/lib/svc/method/fs-usr" failed with exit status 95.
-Feb 29 04:41:49 svc.startd[100003]: system/filesystem/usr:default failed fatally: transitioned to maintenance (see 'svcs -xv' for details)
+Jan 26 21:58:50 svc.startd[100003]: svc:/system/filesystem/usr:default: Method "/lib/svc/method/fs-usr" failed with exit status 95.
+Jan 26 21:58:50 svc.startd[100003]: system/filesystem/usr:default failed fatally: transitioned to maintenance (see 'svcs -xv' for details)
 Hostname: virt-a64
 Requesting System Maintenance Mode
 (See /lib/svc/share/README for more information.)
 Console login service(s) cannot run
 
-Enter user name for system maintenance (control-d to bypass): root
-Enter root password (control-d to bypass): 
-single-user privilege assigned to root on /dev/console.
-Entering System Maintenance Mode
-
-Feb 29 04:42:12 su: 'su root' succeeded for root on /dev/console
-The Illumos Project	SunOS 5.11	SunOS Development	Feb. 29, 2020
-SunOS Internal Development: non-nightly build
-root@virt-a64:~# 
+Enter user name for system maintenance (control-d to bypass):
 ```
 
 ## Booting from disk image
@@ -197,8 +190,8 @@ sudo ${qemu_cmd} -nographic -machine virt,secure=on -m 1G -smp 4 \
 
 ```
 NOTICE:  Booting Trusted Firmware
-NOTICE:  BL1: v2.2(debug):572628c3
-NOTICE:  BL1: Built : 19:24:16, Feb 29 2020
+NOTICE:  BL1: v2.3(debug):v2.2-1315-g06cea2c63
+NOTICE:  BL1: Built : 20:52:20, Jan 11 2021
 INFO:    BL1: RAM 0xe04e000 - 0xe056000
 WARNING: BL1: cortex_a53: CPU workaround for 835769 was missing!
 WARNING: BL1: cortex_a53: CPU workaround for 843419 was missing!
@@ -209,8 +202,8 @@ INFO:    Image id=1 loaded: 0xe01b000 - 0xe0231e1
 NOTICE:  BL1: Booting BL2
 INFO:    Entry point address = 0xe01b000
 INFO:    SPSR = 0x3c5
-NOTICE:  BL2: v2.2(debug):572628c3
-NOTICE:  BL2: Built : 19:24:16, Feb 29 2020
+NOTICE:  BL2: v2.3(debug):v2.2-1315-g06cea2c63
+NOTICE:  BL2: Built : 20:52:20, Jan 11 2021
 INFO:    BL2: Doing platform setup
 INFO:    BL2: Loading image id 3
 INFO:    Loading image id=3 at address 0xe040000
@@ -219,8 +212,8 @@ INFO:    BL2: Skip loading image id 5
 NOTICE:  BL1: Booting BL31
 INFO:    Entry point address = 0xe040000
 INFO:    SPSR = 0x3cd
-NOTICE:  BL31: v2.2(debug):572628c3
-NOTICE:  BL31: Built : 19:24:16, Feb 29 2020
+NOTICE:  BL31: v2.3(debug):v2.2-1315-g06cea2c63
+NOTICE:  BL31: Built : 20:52:20, Jan 11 2021
 INFO:    ARM GICv2 driver initialized
 INFO:    BL31: Initializing runtime services
 WARNING: BL31: cortex_a53: CPU workaround for 835769 was missing!
@@ -262,13 +255,5 @@ cpu3: QEMU VIRT CPU
 cpu3 initialization complete - online
 Hostname: unknown
 
-unknown console login: Feb 29 02:27:24 unknown rootnex: rootnex_map_regspec: a003e00 -> ffff00000a003e00
-root
-Feb 29 02:27:53 unknown login: Solaris_audit getaddrinfo(unknown) failed[node name or service name not known]: Error 0
-Feb 29 02:27:53 unknown login: Solaris_audit adt_get_local_address failed, no Audit IP address available, faking loopback and error: Network is down
-Feb 29 02:27:53 unknown login: pam_unix_cred: cannot load ttyname: Network is down, continuing.
-Feb 29 02:27:53 unknown login: ROOT LOGIN /dev/console
-The Illumos Project     SunOS 5.11      SunOS Development       Feb. 29, 2020
-SunOS Internal Development: non-nightly build
-root@unknown:~#
+unknown console login:
 ```
