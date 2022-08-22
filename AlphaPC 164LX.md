@@ -1,16 +1,28 @@
+# AlphaPC 164LX
+
+Alpha Port is obsolete.
+
 AlphaPC 164LX supports the 21164A Alpha processor.  
 This board supports SRM Console firmware and Alpha BIOS.  
 OpenSolaris requires the SRM Console firmware.
 
 <!-- toc -->
 
-- [Supported devices](#supported-devices)
-- [Booting from network](#booting-from-network)
-- [Booting from HDD](#booting-from-hdd)
+* [Supported devices](#supported-devices)
+* [Build](#build)
+  * [Building OpenSolaris](#building-opensolaris)
+* [Boot](#boot)
+  * [Overview](#overview)
+  * [Preparing network boot environment](#preparing-network-boot-environment)
+  * [Booting from network](#booting-from-network)
+  * [Partitioning](#partitioning)
+  * [Installing](#installing)
+  * [Booting from HDD](#booting-from-hdd)
 
 <!-- tocstop -->
 
 ## Supported devices
+
 You can use a serial port as console.(A video console is not supported.)  
 
 Supported PCI card
@@ -26,7 +38,31 @@ Currently, the bootable SCSI Card is not supported.
 You can install bootloader to IDE Hard Disk. The system can boot from SATA Hard Disk because the bootloader can load kernel from SATA Hard Disk.  
 If you write the device driver for LSI 53c875, the system can boot from SCSI Hard Disk. (It is easy that you port the device driver from U-Boot)
 
-## Booting from network
+## Build
+
+### Building OpenSolaris
+
+See "How to build".  
+The lasted branch is osport/v2020.10.
+
+## Boot
+
+### Overview
+
+There is no installer. You can install to a storage device by following the steps below.
+
+1. Boot from the network (DHCP/BOOTP + TFTP + NFSv3)
+1. Partition a hard drive.
+1. Initialize a file system (zfs).
+1. Extract a tar ball.
+1. (poweroff)
+1. Boot from the disk image
+
+### Preparing network boot environment
+
+See [[Network boot]].
+
+### Booting from network
 
 The protocols of the boot device should be set to BOOTP in SRM Console.  
 For example, if the boot device is eia0, eia0_protocols should be set to BOOTP.  
@@ -34,151 +70,110 @@ Run boot command in SRM Console.
 When booting from network, some errors occurr but you can ignore errors.  
 You can login as root without using password.
 
-```
->>>boot eia
-(boot eia0.0.0.9.0)
+### Partitioning
 
-Trying BOOTP boot.
+You can install OpenSolaris to SATA Hard Disk.  
+Create a Solaris partition and create slices for the Solaris partition.  
+You can work with shell when booting from the network.
 
-Broadcasting BOOTP Request...
-Received BOOTP Packet File Name is: /root_alpha/platform/SUNW,pc164lx/inetboot
-local inet address: 192.168.5.51
-remote inet address: 192.168.5.34
-TFTP Read File Name: /root_alpha/platform/SUNW,pc164lx/inetboot
-netmask = 255.255.255.0
-Server is on same subnet as client.
-...........
-bootstrap code read in
-base = 200000, image_start = 0, image_bytes = a9c88
-initializing HWRPB at 2000
-initializing page table at 3ffec000
-initializing machine state
-setting affinity to the primary CPU
-jumping to bootstrap code
-bootargs=
-bootpath=BOOTP 0 9 0 0 0 9 0 00-90-27-57-71-AC 1
-load_ramdisk:325 open /platform/alpha/boot_archive
-vdev_probe error
-\
-bop_init
-done
-Opening /boot/solaris/bootenv.rc
-fd is 1
-WARNING: cannot open system file: /etc/system
-SunOS Release 5.11 Version SunOS_Development 64-bit
-Copyright (c) 1983, 2010, Oracle and/or its affiliates. All rights reserved.
-DEBUG enabled
-WARNING: Cannot mount /system/boot
-Loading smf(5) service descriptions: 138/138
-ERROR: svc:/system/filesystem/usr:default failed to mount remount  (see 'svcs -x' for details)
-Feb  5 07:59:08 svc.startd[100003]: svc:/system/filesystem/usr:default: Method "/lib/svc/method/fs-usr" failed with exit status 95.
-Feb  5 07:59:08 svc.startd[100003]: system/filesystem/usr:default failed fatally: transitioned to maintenance (see 'svcs -xv' for details)
-Requesting System Maintenance Mode
-(See /lib/svc/share/README for more information.)
-Console login service(s) cannot run
+#### Createing partitions
 
-Enter user name for system maintenance (control-d to bypass): Hostname: pc164lx
+Two partitions are required.  
+Create Solaris in an MBR partition table.  
+*You need to mark the solaris partition as active.*
 
-
-Enter user name for system maintenance (control-d to bypass): root
-Enter root password (control-d to bypass): 
-single-user privilege assigned to root on /dev/console.
-Entering System Maintenance Mode
-
-Feb  5 08:06:38 su: 'su root' succeeded for root on /dev/console
-The Illumos Project	SunOS 5.11	SunOS Development	Feb. 05, 2020
-SunOS Internal Development: non-nightly build
-root@pc164lx:~# 
+```text
+fdisk /dev/rdsk/c1t0d0p0
 ```
 
-## Booting from HDD
+```text
+             Total disk size is 3847 cylinders
+             Cylinder size is 4096 (512 byte) blocks
 
-You can install the bootloader to a IDE Hard Disk when booting from network.
+                                               Cylinders
+      Partition   Status    Type          Start   End   Length    %
+      =========   ======    ============  =====   ===   ======   ===
+          1       Active    Solaris2         33  3846    3814     99
 
+
+
+SELECT ONE OF THE FOLLOWING:
+   1. Create a partition
+   2. Specify the active partition
+   3. Delete a partition
+   4. Change between Solaris and Solaris2 Partition IDs
+   5. Edit/View extended partitions
+   6. Exit (update disk configuration and exit)
+   7. Cancel (exit without updating disk configuration)
+Enter Selection: 
 ```
+
+#### Createing slices
+
+format -> partition  
+*You need to mark the __tag__ of the root slice as __root__.*
+
+```text
+format -e
+```
+
+```text
+partition> p
+Current partition table (original):
+Total disk cylinders available: 3814 + 0 (reserved cylinders)
+
+Part      Tag    Flag     Cylinders        Size            Blocks
+  0       root    wm       1 - 3813        7.45GB    (3813/0/0) 15618048
+  1 unassigned    wm       0               0         (0/0/0)           0
+  2     backup    wu       0 - 3813        7.44GB    (3814/0/0) 15622144
+  3 unassigned    wm       0               0         (0/0/0)           0
+  4 unassigned    wm       0               0         (0/0/0)           0
+  5 unassigned    wm       0               0         (0/0/0)           0
+  6 unassigned    wm       0               0         (0/0/0)           0
+  7 unassigned    wm       0               0         (0/0/0)           0
+  8       boot    wu       0 -    0        2.00MB    (1/0/0)        4096
+  9 unassigned    wm       0               0         (0/0/0)           0
+```
+
+### Installing
+
+You can work with shell when booting from the network.  
+You need to initialize the file system and extract a tar ball.  
+The following example installs to /dev/dsk/c1t0d0s0.
+
+```text
+devfsadm
+zpool create -f -o altroot=/mnt   rpool /dev/dsk/c1t0d0s0
+zfs create rpool/ROOT
+zfs create rpool/ROOT/illumos
+gtar -o -xf /var/illumos.tar.gz -C /mnt/rpool/ROOT/illumos --warning=no-timestamp
+chown -R dladm:netadm  /mnt/rpool/ROOT/illumos/etc/dladm
+chown -R netadm:netadm /mnt/rpool/ROOT/illumos/etc/ipadm
+chown -R netadm:netadm /mnt/rpool/ROOT/illumos/etc/nwam
+mkdir -p /mnt/rpool/ROOT/illumos/etc/zfs
+zfs unmount -a
+zpool export rpool
+zpool import -o cachefile=/tmp/zpool.cache -o altroot=/mnt rpool
+cp /tmp/zpool.cache /mnt/rpool/ROOT/illumos/etc/zfs/
+zfs unmount -a
+zpool set bootfs=rpool/ROOT/illumos rpool
+zpool set cachefile="" rpool
+zfs set mountpoint=none   rpool
+zfs set mountpoint=legacy rpool/ROOT
+zfs set mountpoint=/           rpool/ROOT/illumos
+zpool export rpool
+```
+
+You can install the bootloader to a IDE Hard Disk.
+
+```text
 installboot /platform/SUNW,pc164lx/inetboot /dev/rdsk/c2d0p0
 ```
 
-You can install Solaris to SATA Hard Disk when booting from network.  
+### Booting from HDD
+
 Run boot command with -D *SATA Hard Disk* option in SRM Console.  
 
+```text
+>>>boot -fl "-D /pci@0,0/pci1095,7124@3800,0/disk@0,0" dqa
 ```
->>>b -fl "-D /pci@0,0/pci1095,7124@3800,0/disk@0,0" dqa
-Resetting I/O buses...
-(boot dqa0.0.0.11.0 -flags -D /pci@0,0/pci1095,7124@3800,0/disk@0,0)
-block 0 of dqa0.0.0.11.0 is a valid boot block
-reading 1359 blocks from dqa0.0.0.11.0
-bootstrap code read in
-base = 200000, image_start = 0, image_bytes = a9e00
-initializing HWRPB at 2000
-initializing page table at 3ffec000
-initializing machine state
-setting affinity to the primary CPU
-jumping to bootstrap code
-bootargs=-D /pci@0,0/pci1095,7124@3800,0/disk@0,0
-bootpath=/pci@0,0/pci1095,7124@3800,0/disk@0,0
-zfs_bootfs=rpool/ROOT/illumos
-zfs_lookup error /platform//boot_archive
-zfs_lookup error /platform/SUNW,pc164lx/boot_archive
-load_ramdisk:325 open /platform/alpha/boot_archive
-vdev_probe error
-\
-bop_init
-done
-Opening /boot/solaris/bootenv.rc
-fd is 1
-WARNING: cannot open system file: /etc/system
-SunOS Release 5.11 Version SunOS_Development 64-bit
-Copyright (c) 1983, 2010, Oracle and/or its affiliates. All rights reserved.
-DEBUG enabled
-WARNING: Cannot mount /system/boot
-Loading smf(5) service descriptions: 138/138
-Hostname: unknown
-
-WARNING: Reboot required.
-The system has updated the cache of files (boot archive) that
-is used during the early boot sequence. To avoid booting and
-running the system with the previously out-of-sync version of
-these files, the system will be restarted.
-
-syncing file systems... done
-reset
-
-halted CPU 0
-
-halt code = 5
-HALT instruction executed
-PC = fffffffdfb02f01c
->>>b -fl "-D /pci@0,0/pci1095,7124@3800,0/disk@0,0" dqa
-Resetting I/O buses...
-(boot dqa0.0.0.11.0 -flags -D /pci@0,0/pci1095,7124@3800,0/disk@0,0)
-block 0 of dqa0.0.0.11.0 is a valid boot block
-reading 1359 blocks from dqa0.0.0.11.0
-bootstrap code read in
-base = 200000, image_start = 0, image_bytes = a9e00
-initializing HWRPB at 2000
-initializing page table at 3ffec000
-initializing machine state
-setting affinity to the primary CPU
-jumping to bootstrap code
-bootargs=-D /pci@0,0/pci1095,7124@3800,0/disk@0,0
-bootpath=/pci@0,0/pci1095,7124@3800,0/disk@0,0
-zfs_bootfs=rpool/ROOT/illumos
-zfs_lookup error /platform//boot_archive
-zfs_lookup error /platform/SUNW,pc164lx/boot_archive
-load_ramdisk:325 open /platform/alpha/boot_archive
-vdev_probe error
-\
-bop_init
-done
-Opening /boot/solaris/bootenv.rc
-fd is 1
-SunOS Release 5.11 Version SunOS_Development 64-bit
-Copyright (c) 1983, 2010, Oracle and/or its affiliates. All rights reserved.
-DEBUG enabled
-WARNING: Cannot mount /system/boot
-Hostname: unknown
-
-unknown console login: 
-```
-
