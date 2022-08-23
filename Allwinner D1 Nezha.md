@@ -1,6 +1,10 @@
 # Allwinner D1 Nezha
 
-Allwinner D1 Nezha is a low cost RISC-V development board.  
+The following development boards are supported.
+
+* Allwinner D1 Nezha ($112.00 on sipeed Store)
+* Dongshan Nezha STU ($11.56 on DongshanPI Store)
+
 Currently, GbE, uSD and UART are supported on OpenSolaris.
 
 <!-- toc -->

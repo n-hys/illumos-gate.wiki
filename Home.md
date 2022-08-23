@@ -23,6 +23,7 @@ Currently supported hardware is:
 * 64bit RISC-V
   * [[HiFive Unleashed]]
   * [[Allwinner D1 Nezha]]
+  * [[Dongshan Nezha STU|Allwinner D1 Nezha]]
   * [[QEMU RV64]]
 
 End of Support:
